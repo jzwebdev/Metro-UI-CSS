@@ -1,53 +1,141 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
-.app-bar {
-    display: flex;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: auto;
-    min-height: 52px;
-    z-index: @zindex-fixed;
-    background-color: @light;
-    flex-flow: row wrap;
-    align-items: center;
+:root {
+    --appbar-border-radius: 4px;
+    --appbar-z-index: @z-index-fixed;
+}
+
+:root {
+    --appbar-background: #ffffff;
+    --appbar-color: #191919;
+    --appbar-item-background: transparent;
+    --appbar-item-color: #191919;
+    --appbar-item-color-disabled: #ccc;
+    --appbar-item-color-hover: #000000;
+    --appbar-item-background-hover: #e8e8e8;
+}
+
+.dark-side {
+    --appbar-background: #1e1f22;
+    --appbar-color: #dbdfe7;
+    --appbar-item-background: transparent;
+    --appbar-item-color: #dbdfe7;
+    --appbar-item-color-disabled: #a8a8a8;
+    --appbar-item-color-hover: #ffffff;
+    --appbar-item-background-hover: #2b2d30;
 }
 
 .app-bar {
+    display: flex;
+    position: sticky;
+    align-self: flex-start!important;
+    justify-self: flex-start!important;
+    top: 0;
+    width: 100%;
+    height: auto;
+    min-height: 52px;
+    z-index: var(--appbar-z-index);
+    background-color: var(--appbar-background);
+    color: var(--appbar-color);
+    flex-flow: row wrap;
+    align-items: center;
+    padding: 0 10px;
+}
 
+.app-bar {
     .app-bar-container {
         background-color: inherit;
         color: inherit;
-    }
-
-    .brand, .app-bar-item, .app-bar-container, .app-bar-button {
+        padding: 0;
         display: flex;
         align-items: center;
-        position: relative;
-        height: 52px;
-        line-height: 52px;
-        padding: 0 16px;
-        background-color: inherit;
-        color: inherit;
-        text-decoration: none;
-        font-size: 14px;
-        flex-shrink: 0;
-        border: none;
         justify-content: center;
+    }
+
+    .app-bar-item, .app-bar-item-static, .app-bar-menu > li {
+        position: relative;
+    }
+
+    .app-bar-item, .app-bar-item-static, .app-bar-menu > li > a {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        background-color: var(--appbar-item-background);
+        color: var(--appbar-item-color);
+        text-decoration: none;
+        padding: 4px 10px;
+        border-radius: var(--appbar-border-radius);
+        white-space: nowrap;
+        flex-wrap: nowrap;
+        line-height: 20px;
+        overflow: hidden;
+
+        @media (hover: hover) {
+            &:hover {
+                color: var(--appbar-item-color-hover);
+                text-decoration: none;
+                background-color: var(--appbar-item-background-hover);
+            }
+        }
+        
+        @media (hover: none) {
+            &:active {
+                color: var(--appbar-item-color-hover);
+                text-decoration: none;
+                background-color: var(--appbar-item-background-hover);
+            }
+        }
 
         &:focus {
             outline: none;
         }
+
+        &.disabled {
+            color: var(--appbar-item-color-disabled);
+        }
     }
 
-    .app-bar-container {
-        padding: 0;
+    .app-bar-item-static {
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--appbar-item-background);
+                color: var(--appbar-item-color);
+            }
+        }
+        @media (hover: none) {
+            &:active {
+                background-color: var(--appbar-item-background);
+                color: var(--appbar-item-color);
+            }
+        }
     }
 
-    .app-bar-item {
-        white-space: nowrap;
+    .brand {
+        flex-shrink: 0;
+        font-size: 20px;
+        line-height: .8;
+        &:hover {
+            background-color: transparent;
+        }
+        
+        .icon {
+            font-size: 20px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            object-fit: cover;
+        }
+        
+        .icon + * {
+            margin-left: 6px;
+        }
+        
+        .caption {
+            margin-bottom: 3px;
+        }
     }
 
     .app-bar-button {
@@ -61,7 +149,7 @@
         margin: 0;
         padding: 0;
         position: relative;
-        width: 100%;
+        //width: 100%;
         display: flex;
         flex-wrap: nowrap;
         flex-direction: column;
@@ -69,46 +157,30 @@
         color: inherit;
     }
 
-    .app-bar-menu {
-        & > li, & > li  > a {
-            display: block;
-            line-height: 52px;
-            background-color: inherit;
-            color: inherit;
-            flex-shrink: 0;
+    .app-bar-menu > li > a {
+        &:focus {
+            outline: 1px solid var(--appbar-item-background-hover);
         }
-
-        & > li  > a {
-            padding: 0 16px;
-            text-decoration: none;
-            font-size: 14px;
-            position: relative;
-        }
-
-        & > li {
-            position: relative;
-        }
-
-        a {
-            &:hover {
-                text-decoration: none;
+        &.dropdown-toggle {
+            &::before {
+                border-color: var(--appbar-item-color)!important;
             }
-        }
-    }
-
-    .brand:not(.no-hover), .app-bar-menu li:not(.no-hover), .hamburger:not(.no-hover), .app-bar-item:not(.no-hover) {
-        &:hover, &:active, .active {
-            background: @hoverBackground;
         }
     }
 
     .hamburger {
         position: absolute;
         right: 0;
-        top: 0;
+        top: 50%;
         display:block;
         height: 52px;
         width: 52px;
+        margin-top: -27px;
+        background: transparent;
+
+        .line {
+            background-color: var(--appbar-item-color);
+        }
 
         &.menu-down {
             &.active {
@@ -117,72 +189,38 @@
                 }
             }
         }
+
+        &:focus {
+            outline: 1px solid var(--appbar-item-background-hover);
+        }
     }
 
     .app-bar-menu {
-        .d-menu, .v-menu {
-            box-shadow: none;
-            position: relative;
-            width: 100%;
-            background-color: @light;
+        &.collapsed {
+            display: none;
         }
-    }
-
-    .app-bar-menu, .app-bar-container {
-        .divider {
-            height: 1px!important;
-            line-height: 1px!important;
-            background-color: @lightGray;
-        }
-    }
-
-    .app-bar-container {
-        .d-menu {
-            background-color: @light;
-            position: absolute;
-            width: auto;
-            .default-shadow();
-        }
-
-        .v-menu {
-            position: absolute;
-            float: left;
-            width: auto;
-            border: 1px solid @borderColor;
-            background-color: @white;
-        }
-
-        & > .d-menu, & > .v-menu {
-            top: 100%;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-    }
-
-    a {
-        outline: none!important;
-    }
-
-    .app-bar-menu .d-menu .d-menu,
-    .app-bar-menu .v-menu .v-menu,
-    .app-bar-menu .v-menu .d-menu,
-    .app-bar-menu .d-menu .v-menu
-    {
-        left: 0;
-    }
-
-    .app-bar-menu {
         &.opened {
-            max-height: ~"calc(100vh - 52px)";
+            max-height: calc(100vh - 52px);
             overflow-y: auto;
+            padding: 4px;
+
+            & > li a {
+
+            }
+
+            ul {
+                position: relative;
+                left: 0;
+                float: none;
+                width: 100%;
+                box-shadow: none;
+                border-radius: 0;
+                background-color: inherit;
+                border: none;
+            }
         }
     }
-}
 
-.app-bar {
     .app-bar-input {
         width: 100px;
         height: 30px;
@@ -190,65 +228,28 @@
         border: none!important;
         border-radius: 4px;
     }
-}
 
-
-.app-bar {
-    .hamburger:not(.hidden) ~ .ml-auto {
-        margin-right: 48px;
+    &:not(.app-bar-expand) {
+        padding-right: 60px!important;
+        .app-bar-menu {
+            width: 100%;
+            order: 1000;
+            top: 100%;
+            left: 0;
+            position: absolute;
+        }
     }
 }
 
 .app-bar-expand {
-
+    flex-direction: row;
     flex-wrap: nowrap;
-    flex-flow: row;
-
-    .brand, .app-bar-item, .app-bar-container {
-        width: auto;
-        flex-shrink: 1;
-    }
 
     .app-bar-menu {
-        float: left;
-    }
-
-    .app-bar-menu {
-        width: auto;
         flex-direction: row;
-    }
-
-    .app-bar-menu {
-        .d-menu {
-            position: absolute;
-            width: auto;
-            .default-shadow();
-
-            li, a {
-                height: 38px;
-                line-height: 38px;
-            }
-        }
-
-        .v-menu {
-            position: absolute;
-            float: left;
-            width: auto;
-            border: 1px solid @borderColor;
-            background-color: @white;
-        }
-
         &.collapsed {
             display: flex!important;
         }
-    }
-
-    .app-bar-menu .d-menu .d-menu,
-    .app-bar-menu .v-menu .v-menu,
-    .app-bar-menu .v-menu .d-menu,
-    .app-bar-menu .d-menu .v-menu
-    {
-        left: 100%;
     }
 
     .hamburger {
@@ -256,14 +257,8 @@
     }
 }
 
-.p-ab {
-    padding-top: 52px!important;
-}
-
-.m-ab {
-    margin-top: 52px!important;
-}
-
-.h-ab {
-    height: ~"calc(100% - 52px)";
+.container-fluid, .container {
+    & > .app-bar {
+        position: relative;
+    }
 }

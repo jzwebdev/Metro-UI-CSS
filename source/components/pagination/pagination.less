@@ -1,6 +1,32 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
+:root {
+    --pagination-page-item-background: var(--default-background);
+    --pagination-page-item-color: var(--default-color);
+    --pagination-page-item-background-hover: #e4e4e4;
+    --pagination-page-item-color-hover: var(--default-color);
+    --pagination-page-item-background-disabled: var(--default-background-disabled);
+    --pagination-page-item-color-disabled: var(--default-color-disabled);
+    --pagination-page-item-background-active: rgba(217, 217, 217, 0.44);
+    --pagination-page-item-color-active: var(--default-color);
+    --pagination-page-item-border-color: var(--border-color);
+    --pagination-page-item-border-radius: 4px;
+}
+
+.dark-side {
+    --pagination-page-item-background: var(--default-background);
+    --pagination-page-item-color: var(--default-color);
+    --pagination-page-item-background-hover: rgba(106, 106, 106, 0.44);
+    --pagination-page-item-color-hover: var(--default-color);
+    --pagination-page-item-background-disabled: var(--default-background-disabled);
+    --pagination-page-item-color-disabled: var(--default-color-disabled);
+    --pagination-page-item-background-active: rgba(106, 106, 106, 0.44);
+    --pagination-page-item-color-active: var(--default-color);
+    --pagination-page-item-border-color: var(--border-color);
+    --pagination-page-item-border-radius: 6px;
+}
+
 .pagination {
     display: flex;
     flex-wrap: wrap;
@@ -11,15 +37,17 @@
 }
 
 .pagination {
+    gap: 6px;
 
     .page-item {
         cursor: pointer;
         display: list-item;
-        background-color: @white;
-        color: @dark;
-        border: 1px solid darken(@light, 10%);
-        margin: .25rem;
-        transition: @transition-short;
+        background-color: var(--pagination-page-item-background);
+        color: var(--pagination-page-item-color);
+        border: 1px solid var(--pagination-page-item-border-color);
+        border-radius: var(--pagination-page-item-border-radius);
+        //transition: @transition-short;
+        overflow: hidden;
     }
 
     .page-link {
@@ -34,8 +62,17 @@
     }
 
     .page-item, .page-item.service {
-        &:hover {
-            background-color: @hoverBackground;
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--pagination-page-item-background-hover);
+                color: var(--pagination-page-item-color-hover);
+            }
+        }
+        @media (hover: hover) {
+            &:active {
+                background-color: var(--pagination-page-item-background-hover);
+                color: var(--pagination-page-item-color-hover);
+            }
         }
     }
 
@@ -43,32 +80,45 @@
         pointer-events: none;
         cursor: default;
         border-color: @transparent;
-        &:hover {
-            background-color: @white!important;
-            border-color: @transparent;
-            color: @dark;
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--pagination-page-item-background);
+                color: var(--pagination-page-item-color);
+                border-color: @transparent;
+            }
+        }
+
+        @media (hover: none) {
+            &:active {
+                background-color: var(--pagination-page-item-background);
+                color: var(--pagination-page-item-color);
+                border-color: @transparent;
+            }
         }
     }
 
     .page-item.disabled {
         pointer-events: none;
-        color: @lightGray;
+        background-color: var(--pagination-page-item-background-disabled);
+        color: var(--pagination-page-item-color-disabled);
     }
 
     .page-item.active {
-        background-color: @lightGray;
+        background-color: var(--pagination-page-item-background-active);
+        color: var(--pagination-page-item-color-active);
     }
 
     &.rounded {
         .page-item {
-            border-radius: @borderRadius;
+            border-radius: var(--pagination-page-item-border-radius);
         }
     }
 }
 
 .pagination {
     &.no-gap {
-        margin: 0 0 1rem 0;
+        gap: 0;
         .page-item {
             margin: -1px;
         }
@@ -82,12 +132,12 @@
             }
 
             .page-item:first-child {
-                border-top-left-radius: @borderRadius;
-                border-bottom-left-radius: @borderRadius;
+                border-top-left-radius:  var(--pagination-page-item-border-radius);
+                border-bottom-left-radius:  var(--pagination-page-item-border-radius);
             }
             .page-item:last-child {
-                border-top-right-radius: @borderRadius;
-                border-bottom-right-radius: @borderRadius;
+                border-top-right-radius:  var(--pagination-page-item-border-radius);
+                border-bottom-right-radius:  var(--pagination-page-item-border-radius);
             }
         }
     }
@@ -108,3 +158,41 @@
         }
     }
 }
+
+.short-pagination {
+    display: flex;
+    gap: 6px;
+}
+
+each(@normalColors, {
+    @lightColor: "light-@{value}";
+    @activeColor: "sat-@{value}";
+    
+    .pagination.@{value} {
+        background: transparent;
+        .page-item {
+            --pagination-page-item-background: @@lightColor;
+            --pagination-page-item-color: @@activeColor;
+            --pagination-page-item-border-color: @@activeColor;
+            
+            @media (hover: hover) {
+                &:hover {
+                    --pagination-page-item-background-hover: @@activeColor;
+                    --pagination-page-item-color-hover: #ffffff;
+                }
+            }
+            
+            @media (hover: none) {
+                &:active {
+                    --pagination-page-item-background-hover: @@activeColor;
+                    --pagination-page-item-color-hover: #ffffff;
+                }
+            }
+            
+            &.active {
+                --pagination-page-item-background-active: @@activeColor;
+                --pagination-page-item-color-active: #ffffff;
+            }
+        }
+    }
+})

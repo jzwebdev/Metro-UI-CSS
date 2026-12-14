@@ -1,103 +1,105 @@
-/* global Metro */
-(function(Metro, $) {
-    'use strict';
-    var Utils = Metro.utils;
-    var ButtonGroupDefaultConfig = {
+((Metro, $) => {
+    // biome-ignore lint/suspicious/noRedundantUseStrict: <explanation>
+    "use strict";
+    let ButtonGroupDefaultConfig = {
         buttongroupDeferred: 0,
-        targets: "button",
-        clsActive: "",
+        target: "button",
+        clsActive: "active",
         requiredButton: false,
         mode: Metro.groupMode.ONE,
         onButtonClick: Metro.noop,
-        onButtonGroupCreate: Metro.noop
+        onGroupCreate: Metro.noop,
     };
 
-    Metro.buttonGroupSetup = function(options){
+    Metro.buttonGroupSetup = (options) => {
         ButtonGroupDefaultConfig = $.extend({}, ButtonGroupDefaultConfig, options);
     };
 
-    if (typeof window["metroButtonGroupSetup"] !== undefined) {
-        Metro.buttonGroupSetup(window["metroButtonGroupSetup"]);
+    if (typeof globalThis.metroButtonGroupSetup !== "undefined") {
+        Metro.buttonGroupSetup(globalThis.metroButtonGroupSetup);
     }
 
-    Metro.Component('button-group', {
-        init: function( options, elem ) {
+    Metro.Component("button-group", {
+        init: function (options, elem) {
             this._super(elem, options, ButtonGroupDefaultConfig, {
                 active: null,
-                id: Utils.elementId("button-group")
+                id: null,
             });
 
             return this;
         },
 
-        _create: function(){
-            var element = this.element;
+        _create: function () {
+            const element = this.element;
 
-            this._createGroup();
+            this.id = Hooks.useId(this.elem);
+
+            this._createStruct();
             this._createEvents();
 
-            this._fireEvent("button-group-create", {
-                element: element
-            })
-        },
-
-        _createGroup: function(){
-            var element = this.element, o = this.options;
-            var buttons, buttons_active;
-
-            element.addClass("button-group");
-
-            buttons = element.find( o.targets );
-            buttons_active = element.find( ".active" );
-
-            if (o.mode === Metro.groupMode.ONE && buttons_active.length === 0 && o.requiredButton === true) {
-                $(buttons[0]).addClass("active");
-            }
-
-            if (o.mode === Metro.groupMode.ONE && buttons_active.length > 1) {
-                buttons.removeClass("active").removeClass(o.clsActive);
-                $(buttons[0]).addClass("active");
-            }
-
-            element
-                .find( ".active" )
-                .addClass("js-active")
-                .addClass(o.clsActive);
-        },
-
-        _createEvents: function(){
-            var that = this, element = this.element, o = this.options;
-
-            element.on(Metro.events.click, o.targets, function(){
-                var el = $(this);
-
-                that._fireEvent("button-click", {
-                    button: this
-                })
-
-                if (o.mode === Metro.groupMode.ONE && el.hasClass("active")) {
-                    return ;
-                }
-
-                if (o.mode === Metro.groupMode.ONE) {
-                    element.find(o.targets).removeClass(o.clsActive).removeClass("active js-active");
-                    el.addClass("active").addClass(o.clsActive).addClass("js-active");
-                } else {
-                    el.toggleClass("active").toggleClass(o.clsActive).toggleClass("js-active");
-                }
-
+            this._fireEvent("group-create", {
+                element: element,
             });
         },
 
-        /* eslint-disable-next-line */
-        changeAttribute: function(attributeName){
+        _createStruct: function () {
+            const that = this;
+            const element = this.element;
+            const o = this.options;
+
+            element.addClass("button-group");
+
+            const buttons = element.find(o.target);
+            const buttons_active = element.find(o.clsActive);
+
+            if (o.requiredButton === true && buttons_active.length === 0) {
+                $(buttons[0]).addClass(o.clsActive).addClass("js-active");
+            }
+
+            if (o.mode === Metro.groupMode.ONE && buttons_active.length > 1) {
+                buttons_active.removeClass("js-active").removeClass(o.clsActive);
+                $(buttons_active[0]).addClass("js-active").addClass(o.clsActive);
+            }
+
+            element.find(".js-active").each(function () {
+                that._fireEvent("button-click", {
+                    button: this,
+                });
+            });
         },
 
-        destroy: function(){
-            var element = this.element, o = this.options;
-            element.off(Metro.events.click, o.targets);
-            return element;
-        }
+        _createEvents: function () {
+            const that = this;
+            const element = this.element;
+            const o = this.options;
 
+            element.find(o.target).on(Metro.events.click, function () {
+                const el = $(this);
+
+                that._fireEvent("button-click", {
+                    button: this,
+                });
+
+                if (o.mode === Metro.groupMode.ONE && el.hasClass("js-active")) {
+                    return;
+                }
+
+                if (o.mode === Metro.groupMode.ONE) {
+                    element.find(o.target).removeClass(o.clsActive).removeClass("js-active");
+                    el.addClass("js-active").addClass(o.clsActive);
+                } else {
+                    el.toggleClass("js-active").toggleClass(o.clsActive);
+                }
+            });
+        },
+
+        changeAttribute: (attr, val) => {},
+
+        destroy: function () {
+            const element = this.element;
+            const o = this.options;
+            element.off(Metro.events.click, o.targets);
+            element.remove();
+        },
     });
-}(Metro, m4q));
+})(Metro, Dom);

@@ -1,160 +1,122 @@
 @import (once) "../../include/vars";
-@import (once) "../../include/mixins";
+
+@gridCellBaseSize: 8.333335%;
+
+:root {
+    --grid-gap: 16px;
+}
 
 .grid {
     display: flex;
-    flex-direction: column;
+    flex-flow: column;
     position: relative;
 }
 
 .row {
+    each(range(12), .(@v) {
+        &.gap-@{v} {
+            --grid-gap: unit(@v * 4, px);
+        }
+    })
+}
+
+.row {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
-    margin-left: -@gridGapSize / 2;
-    margin-right: -@gridGapSize / 2;
+    flex-flow: row wrap;
+    gap: var(--grid-gap);
+    justify-content: flex-start;
+    margin-right: calc(-1 * var(--grid-gap));
+    container-type: inline-size;
+    container-name: row;
+    min-width: 100%;
 }
 
-.cell, .col {
-    flex: 1 0 0;
-    max-width: 100%;
-    padding: @gridGapSize / 2;
+.row + .row {
+    margin-top: var(--grid-gap);
 }
 
-[class*=cell-], [class*=col-]{
+.row > * {
     position: relative;
     display: block;
-    padding: @gridGapSize / 2;
-    width: 100%;
+    padding: 0;
     min-height: 1px;
+    flex: 0 0 100%;
+    max-width: calc(100% - var(--grid-gap));
 }
 
-each(range(0, 40, 8), {
-    .grid.gap-@{value}, .row.gap-@{value} {
-        [class*=cell-], [class*=col-]{
-            padding: unit(@value, px);
-        }
-    }
-
-    .gap-@{value} {
-        &[class*=cell-], &[class*=col-] {
-            padding: unit(@value, px)!important;
-        }
-    }
-})
-
-.cell-auto, .col-auto {
+.cell-auto, .col-auto, .v-cell-auto, .v-col-auto {
     flex: 0 0 auto;
     width: auto;
     max-width: none;
 }
 
 each(range(0, 12), .(@k) {
-    .colspan-@{k}, .cell-@{k}, .col-@{k} {
-        flex: 0 0 @gridCellBaseSize * @k;
-        max-width: @gridCellBaseSize * @k;
+    .cell-@{k}, .col-@{k} {
+        flex: 0 0 calc(@gridCellBaseSize * @k - var(--grid-gap));
+        max-width: calc(@gridCellBaseSize * @k - var(--grid-gap));
     }
     .offset-@{k} {
-        margin-left: @gridCellBaseSize * @k;
+        margin-left: calc(@gridCellBaseSize * @k);
     }
 })
 
-.stub {
-    flex: none;
-    display: block;
-    padding: 0 @gridGapSize;
-}
-
-.grid {
-    &.no-gap {
-        .row {
-            margin-left: 0!important;
-            margin-right: 0!important;
-
-            & > .cell, & > .stub, & > .col, & > [class*=cell-], & > [class*=col-] {
-                padding: 0!important;
-            }
-        }
-
-        .row + .row {
-            margin-top: 0!important;
-        }
-    }
-}
-
-.row {
-    &.no-gap {
-        margin-left: 0!important;
-        margin-right: 0!important;
-        margin-top: 0!important;
-
-        & > .cell, & > .stub, & > .col, & > [class*=cell-], & > [class*=col-] {
-            padding: 0!important;
-        }
-    }
-}
-
-each(@mediaBreakpointListMobile, .(@m) {
-    @media screen and (min-width: @@m) {
-
-        .cell-@{m}-full, .col-@{m}-full {
-            flex: 0 0 100%;
-            max-width: 100%;
-        }
-
-        .cell-@{m}-half, .col-@{m}-half {
+each(@media-rules, {
+    @container (width >= @value) {
+        .cell-@{key}-half, .col-@{key}-half {
             flex: 0 0 50%;
             max-width: 50%;
         }
 
-        .cell-@{m}-one-third, .col-@{m}-one-third, .cell-@{m}-third, .col-@{m}-third {
-            flex: 0 0 33.3333333%;
-            max-width: 33.3333333%;
+        .cell-@{key}-one-fifth,
+        .col-@{key}-one-fifth {
+            flex: 0 0 calc(20% - (var(--grid-gap)));
+            max-width: calc(20% - (var(--grid-gap)));
         }
 
-        .cell-@{m}-two-third, .col-@{m}-two-third {
-            flex: 0 0 66.6666666%;
-            max-width: 66.6666666%;
+        .cell-@{key}-two-fifth,
+        .col-@{key}-two-fifth {
+            flex: 0 0 calc(40% - (var(--grid-gap)));
+            max-width: calc(40% - (var(--grid-gap)));
         }
 
-        .cell-@{m}-fifth, .col-@{m}-fifth, .cell-@{m}-one-fifth, .col-@{m}-one-fifth {
-            flex: 0 0 20%;
-            max-width: 20%;
+        .cell-@{key}-three-fifth,
+        .col-@{key}-three-fifth {
+            flex: 0 0 calc(60% - (var(--grid-gap)));
+            max-width: calc(60% - (var(--grid-gap)));
         }
 
-        .cell-@{m}-two-fifth, .col-@{m}-two-fifth {
-            flex: 0 0 40%;
-            max-width: 40%;
+        .cell-@{key}-four-fifth, .col-@{key}-four-fifth {
+            flex: 0 0 calc(80% - (var(--grid-gap)));
+            max-width: calc(80% - (var(--grid-gap)));
         }
 
-        .cell-@{m}-three-fifth, .col-@{m}-three-fifth {
-            flex: 0 0 60%;
-            max-width: 60%;
-        }
-
-        .cell-@{m}-four-fifth, .col-@{m}-four-fifth {
-            flex: 0 0 80%;
-            max-width: 80%;
-        }
-
-        .cell-@{m}, .col-@{m} {
+        .cell-@{key},
+        .col-@{key} {
             flex-basis: 0;
             flex-grow: 1;
             max-width: 100%;
         }
 
-        .cell-@{m}-auto, .col-@{m}-auto {
+        .cell-@{key}-auto,
+        .col-@{key}-auto {
             flex: 0 0 auto;
             max-width: none;
         }
 
-        each(range(0, 12), .(@k) {
-            .colspan-@{m}-@{k}, .cell-@{m}-@{k}, .col-@{m}-@{k} {
-                flex: 0 0 @gridCellBaseSize * @k ;
-                max-width: @gridCellBaseSize * @k ;
+        each(range(1, 12), .(@k) {
+            .cell-@{key}-@{k},
+            .col-@{key}-@{k} {
+                flex: 0 0 calc( @gridCellBaseSize * @k - var(--grid-gap) ) ;
+                max-width: calc( @gridCellBaseSize * @k - var(--grid-gap) ) ;
             }
-            .offset-@{m}-@{k} {
-                margin-left: @gridCellBaseSize * @k;
+            .offset-@{key}-@{k} {
+                margin-left: calc( @gridCellBaseSize * @k );
             }
         })
     }
 })
+
+.no-gap {
+    --grid-gap: 0px;
+}

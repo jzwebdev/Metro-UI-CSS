@@ -1,11 +1,33 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
+:root {
+    --chat-border-color: var(--border-color);
+    --chat-background: #ffffff;
+    --chat-color: #191919;
+    --chat-message-background: #f5f5f5;
+    --chat-message-color: #191919;
+    --chat-attach-link-background: #ffffff;
+    --chat-button-background: #ebebeb;
+}
+
+.dark-side {
+    --chat-background: #343637;
+    --chat-color: #dbdfe7;
+    --chat-message-background: #4a4d51;
+    --chat-message-color: #dbdfe7;
+    --chat-attach-link-background: #343637;
+    --chat-button-background: #2b2d30;
+}
+
 .chat {
     display: flex;
     flex-flow: column;
-    border: 1px solid @borderColor;
-    background-color: @white;
+    border: 1px solid var(--border-color);
+    background: var(--chat-background);
+    color: var(--chat-color);
+    position: relative;
+    border-radius: 6px;
 }
 
 .chat {
@@ -18,12 +40,12 @@
         font-size: 18px;
         line-height: 1.2;
         padding: 8px;
-        border-bottom: 1px solid @borderColor;
+        border-bottom: 1px solid var(--border-color);
     }
 
     .messages {
         padding: 8px;
-        border-bottom: 1px solid @borderColor;
+        border-bottom: 1px solid var(--border-color);
         height: 100%;
         overflow: hidden;
         overflow-y: auto;
@@ -59,6 +81,7 @@
             flex-flow: row nowrap;
             margin: 2px 0 0;
             order: 3;
+            
         }
 
         .message-item {
@@ -68,28 +91,33 @@
                 height: 40px;
                 border-radius: 50%;
                 flex-shrink: 0;
-                display: block;
+                display: flex;
                 order: 1;
+                font-size: 36px;
+                align-items: center;
+                justify-content: center;
+                object-fit: cover;
             }
             .message-text {
+                max-width: 50%;
                 display: flex;
                 align-items: center;
-                border: 1px solid @lightGray;
+                border: 1px solid var(--chat-border-color);
                 margin-left: 8px;
                 order: 2;
                 font-size: 14px;
                 line-height: 1.2;
                 padding: 30px 10px;
                 min-width: 100px;
-                max-width: 100%;
-                background-color: @lightGray;
+                background: var(--chat-message-background);
+                color: var(--chat-message-color);
                 position: relative;
+                border-radius: 4px;
             }
 
             .message-text-inner {
                 width: 100%;
                 overflow: hidden;
-
             }
 
             .message-text {
@@ -111,6 +139,10 @@
                         display: none;
                     }
                 }
+            }
+            
+            .smile {
+                font-size: 48px;                
             }
         }
 
@@ -156,17 +188,90 @@
             }
         }
     }
+
+    .message-text {
+        img, video, audio {
+            max-width: 100%;
+        }
+    }
+    
+    .attach-link {
+        margin-top: 4px;
+        padding: 4px 8px;
+        background: var(--chat-attach-link-background);
+        border-radius: 4px;
+    }
+    
+    a.attach {
+        color: var( --link-color ); 
+    }
 }
 
 .chat {
     .message-input {
+        display: flex;
+        flex-flow: row nowrap;
+        gap: 4px;
         flex-shrink: 0;
         margin-top: auto;
         padding: 8px;
+        position: relative;
 
+        .textarea {
+            width: 100%;
+            flex-shrink: 1;
+            
+            textarea {
+                margin-right: 76px;
+            }
+        }
+        
+        .buttons {
+            display: flex;
+            flex-flow: row nowrap;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            z-index: 2;
+        }
+        
+        .js-chat-attach-button, .js-chat-send-button, .js-chat-smile-button {
+            width: 34px;
+            height: 34px;
+            aspect-ratio: 1/1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--chat-color);
+            cursor: pointer;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            
+            svg {
+                height: 24px!important;
+                width: 24px!important;
+                fill: var(--chat-color);
+            }
+            
+            @media (hover: hover) {
+                &:hover {
+                    background: hsl(from var(--chat-button-background) h s calc(l - 10));
+                    border-color: var(--chat-border-color);
+                }
+            }
+        }
+        
         &.disabled {
             opacity: .5;
         }
+    }
+    
+    .input-custom-button {
+        width: auto;
+        padding: 0 10px;
     }
 }
 

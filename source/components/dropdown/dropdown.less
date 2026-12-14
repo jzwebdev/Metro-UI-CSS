@@ -1,54 +1,57 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
-[data-role*=dropdown] {
-    //display: block;
+:root {
+    --dropdown-caret-color: #191919;
+}
+
+.dark-side {
+    --dropdown-caret-color: #ffffff;
+}
+
+[data-role-dropdown] {
+}
+
+.dropdown {
+    position: absolute!important;
+    z-index: @z-index-fixed!important;
+}
+
+.dropdown-caret {
+    margin-left: 4px;
+}
+
+ul ul {
+    .dropdown-caret {
+        margin-left: auto;
+    }
 }
 
 .dropdown-toggle {
-
-    .toggle();
-
-    &.drop-marker-light, &.marker-light  {
-        &::before {
-            border-color: @white;
-        }
+    svg {
+        fill: var(--dropdown-caret-color);
+        transform: rotate(90deg);
+        transition: transform .3s;
     }
 
-    &.no-marker {
-        &::before {
-            display: none;
+    &.active-toggle {
+        svg {
+            transform: rotate(270deg);
         }
     }
-
-    &.active-toggle, &.active-container {
-        &::before {
-            .rotate(135deg);
-            transition: @transition-short;
-        }
-    }
-
-    &.marker-center {
-        &::before {
-            left: 50%;
-            top: 50%;
-            margin-left: 0;
-            margin-top: 0;
-            .translateX(-50%);
-            .translateY(-50%);
-            .rotate(-45deg);
-        }
-        &.active-toggle, &.active-container {
-            &::before {
-                .translateX(-50%);
-                .translateY(-50%);
-                .rotate(135deg);
-                transition: @transition-short;
-            }
-        }
+    
+    &.light-toggle {
+        --dropdown-caret-color: #fff!important;
     }
 }
 
+.no-dropdown-caret {
+    .dropdown-caret {
+        display: none!important;
+    }
+}
+
+// These classes are auxiliary and should not be used directly.
 .drop-left {
     right: 100%!important;
     top: 0!important;
@@ -92,3 +95,4 @@
     bottom: auto!important;
     right: 0!important;
 }
+// End of auxiliary classes

@@ -1,33 +1,26 @@
-/* global Metro */
-(function(Metro, $) {
-    'use strict';
+((Metro, $) => {
+    "use strict";
 
-    var Utils = Metro.utils;
-    var InputMaskDefaultConfig = {
+    let InputMaskDefaultConfig = {
         maskPattern: ".",
         mask: null,
         maskPlaceholder: "_",
         maskEditableStart: 0,
         thresholdInterval: 300,
         onChar: Metro.noop,
-        onInputMaskCreate: Metro.noop
+        onInputMaskCreate: Metro.noop,
     };
 
-    Metro.inputMaskSetup = function (options) {
+    Metro.inputMaskSetup = (options) => {
         InputMaskDefaultConfig = $.extend({}, InputMaskDefaultConfig, options);
     };
 
-    if (typeof window["metroInputMaskSetup"] !== undefined) {
-        Metro.inputMaskSetup(window["metroInputMaskSetup"]);
+    if (typeof globalThis.metroInputMaskSetup !== "undefined") {
+        Metro.inputMaskSetup(globalThis.metroInputMaskSetup);
     }
 
-    Metro.Component('input-mask', {
-        init: function( options, elem ) {
-            if ($.device) {
-                if (elem.setAttribute) elem.setAttribute("placeholder", options.mask);
-                console.warn("The component input-mask can't be initialized, because you run it on a mobile device!");
-                return ;
-            }
+    Metro.Component("input-mask", {
+        init: function (options, elem) {
             this._super(elem, options, InputMaskDefaultConfig, {
                 // define instance vars here
                 pattern: null,
@@ -36,96 +29,129 @@
                 placeholder: "",
                 length: 0,
                 thresholdTimer: null,
-                id: Utils.elementId("input-mask")
+                id: null,
             });
             return this;
         },
 
-        _create: function(){
+        _create: function () {
+            this.id = Hooks.useId(this.elem);
+
             this._createStructure();
             this._createEvents();
 
-            this._fireEvent('input-mask-create');
+            this._fireEvent("input-mask-create");
         },
 
-        _createStructure: function(){
-            var o = this.options;
+        _createStructure: function () {
+            const o = this.options;
 
             if (!o.mask) {
-                throw new Error('You must provide a pattern for masked input.')
+                throw new Error("You must provide a pattern for masked input.");
             }
 
-            if (typeof o.maskPlaceholder !== 'string' || o.maskPlaceholder.length > 1) {
-                throw new Error('Mask placeholder should be a single character or an empty string.')
-            }
+            // if (
+            // 	typeof o.maskPlaceholder !== "string" ||
+            // 	o.maskPlaceholder.length > 1
+            // ) {
+            // 	throw new Error(
+            // 		"Mask placeholder should be a single character or an empty string.",
+            // 	);
+            // }
 
-            this.placeholder = o.maskPlaceholder;
-            this.mask = (""+o.mask);
+            this.placeholder = o.maskPlaceholder.split("");
+            this.mask = `${o.mask}`;
             this.maskArray = this.mask.split("");
-            this.pattern = new RegExp("^"+o.maskPattern+"+$");
+            this.pattern = new RegExp(`^${o.maskPattern}+$`);
             this.length = this.mask.length;
 
             this._showValue();
         },
 
-        _createEvents: function(){
-            var that = this, element = this.element, o = this.options;
-            var editableStart = o.maskEditableStart;
-            var id = this.id;
+        _createEvents: function () {
+            const that = this;
+            const element = this.element;
+            const o = this.options;
+            const editableStart = o.maskEditableStart;
+            const id = this.id;
 
-            var checkEditablePosition = function(pos){
+            const checkEditablePosition = (pos) => {
                 if (pos < editableStart) {
                     setPosition(editableStart);
                     return false;
                 }
                 return true;
-            }
+            };
 
-            var checkEditableChar = function(pos){
-                return pos < that.mask.length && that.mask.charAt(pos) === that.placeholder;
-            }
+            const checkEditableChar = (pos) =>
+                pos < that.mask.length && that.placeholder.includes(that.mask.charAt(pos));
 
-            var findNextEditablePosition = function (pos){
-                var i, a = that.maskArray;
+            const findNextEditablePosition = (pos) => {
+                let i;
+                const a = that.maskArray;
 
                 for (i = pos; i <= a.length; i++) {
-                    if (a[i] === that.placeholder) {
+                    if (that.placeholder.includes(a[i])) {
                         return i;
                     }
                 }
                 return pos;
-            }
+            };
 
-            var setPosition = function(pos){
+            const setPosition = (pos) => {
                 that.elem.setSelectionRange(pos, pos);
-            }
+            };
 
-            var clearThresholdInterval = function(){
+            const clearThresholdInterval = () => {
                 clearInterval(that.thresholdTimer);
                 that.thresholdTimer = null;
-            }
+            };
 
-            element.on("change", function(){
-                if (this.value === "") {
-                    this.value = that.mask;
-                    setPosition(editableStart);
-                }
-            }, {ns: id});
+            element.on(
+                "input change",
+                function () {
+                    this.value = that._formatValue(this.value);
+                },
+                { ns: id },
+            );
 
-            element.on("focus click", function(){
-                checkEditablePosition(this.selectionStart);
-                setPosition(findNextEditablePosition(this.selectionStart));
-            }, {ns: id});
+            element.on(
+                "change",
+                function () {
+                    if (this.value === "") {
+                        this.value = that.mask;
+                        setPosition(editableStart);
+                    }
+                },
+                { ns: id },
+            );
 
-            element.on("keydown", function(e){
-                var pos = this.selectionStart;
-                var val = this.value;
-                var code = e.code, key = e.key;
+            element.on(
+                "focus click",
+                function () {
+                    checkEditablePosition(this.selectionStart);
+                    setPosition(findNextEditablePosition(this.selectionStart));
+                },
+                { ns: id },
+            );
 
-                if (code === "ArrowRight" || code === "End") {
-                    return true;
-                } else {
-                    if (pos >= that.length && (["Backspace", "Home", "ArrowLeft", "ArrowUp"].indexOf(code) === -1)) {
+            element.on(
+                "keydown",
+                function (e) {
+                    const pos = this.selectionStart;
+                    const val = this.value;
+                    const code = e.code;
+                    const key = e.key;
+
+                    if (e.ctrlKey || e.metaKey || e.altKey || (e.shiftKey && code === "Insert")) {
+                        return true;
+                    }
+
+                    if (code === "ArrowRight" || code === "End" || code === "Tab") {
+                        return true;
+                    }
+
+                    if (pos >= that.length && ["Backspace", "Home", "ArrowLeft", "ArrowUp"].indexOf(code) === -1) {
                         // Don't move over mask length
                         e.preventDefault();
                     } else if (code === "Home" || code === "ArrowUp") {
@@ -141,9 +167,9 @@
                         e.preventDefault();
                         if (pos - 1 >= editableStart) {
                             if (checkEditableChar(pos - 1)) {
-                                if (this.value.charAt(pos - 1) !== that.placeholder) {
+                                if (!that.placeholder.includes(val.charAt(pos - 1))) {
                                     // Replace char if it is not a mask placeholder
-                                    this.value = val.substr(0, pos - 1) + that.placeholder + val.substr(pos);
+                                    this.value = val.substring(0, pos - 1) + that.mask[pos - 1] + val.substring(pos);
                                 }
                             }
                             // Move to prev char position
@@ -157,54 +183,135 @@
                     } else {
                         e.preventDefault();
                         if (checkEditableChar(pos)) {
-                            this.value = val.substr(0, pos) + (o.onChar === Metro.noop ? key : Utils.exec(o.onChar, [key], this)) + val.substr(pos + 1);
+                            this.value =
+                                val.substring(0, pos) +
+                                (o.onChar === Metro.noop ? key : Metro.utils.exec(o.onChar, [key], this)) +
+                                val.substring(pos + 1);
                             setPosition(findNextEditablePosition(pos + 1));
                         }
                     }
-                }
-            }, {ns: id});
+                },
+                { ns: id },
+            );
 
-            element.on("keyup", function(){
-                var el = this;
-
-                clearThresholdInterval();
-
-                that.thresholdTimer = setInterval(function(){
-                    clearThresholdInterval();
-                    setPosition(findNextEditablePosition(el.selectionStart));
-                }, o.thresholdInterval)
-            }, {ns: id});
-        },
-
-        _showValue: function(){
-            var that = this, elem = this.elem;
-            var a = new Array(this.length);
-            var val;
-            if (!elem.value) {
-                elem.value = this.mask;
-            } else {
-                val = elem.value;
-                $.each(this.maskArray, function(i, v){
-                    if (val[i] !== v && !that.pattern.test(val[i])) {
-                        a[i] = that.placeholder;
-                    } else {
-                        a[i] = val[i];
+            element.on(
+                "paste",
+                function (e) {
+                    if (!e.clipboardData) {
+                        return;
                     }
-                });
-                this.elem.value = a.join("");
-            }
+
+                    e.preventDefault();
+
+                    const pastedText = e.clipboardData.getData("text/plain") || e.clipboardData.getData("text");
+                    const selectionStart = this.selectionStart;
+                    const selectionEnd = this.selectionEnd;
+                    const value = this.value.split("");
+                    const originalValue = this.value;
+                    let pos = Math.max(selectionStart, editableStart);
+
+                    for (let i = Math.max(selectionStart, editableStart); i < selectionEnd; i++) {
+                        if (checkEditableChar(i)) {
+                            value[i] = that.mask[i];
+                        }
+                    }
+
+                    for (const char of pastedText) {
+                        let matchedLiteral = false;
+
+                        while (pos < that.length && !checkEditableChar(pos)) {
+                            if (char === that.mask[pos]) {
+                                pos++;
+                                matchedLiteral = true;
+                                break;
+                            }
+                            pos++;
+                        }
+
+                        if (matchedLiteral) {
+                            continue;
+                        }
+
+                        if (pos >= that.length) {
+                            break;
+                        }
+
+                        if (that.pattern.test(char)) {
+                            value[pos] = o.onChar === Metro.noop ? char : Metro.utils.exec(o.onChar, [char], this);
+                            pos = findNextEditablePosition(pos + 1);
+                        }
+                    }
+
+                    this.value = value.join("");
+                    setPosition(findNextEditablePosition(pos));
+
+                    if (this.value !== originalValue) {
+                        element.trigger("input");
+                    }
+                },
+                { ns: id },
+            );
+
+            element.on(
+                "keyup",
+                function () {
+                    clearThresholdInterval();
+
+                    that.thresholdTimer = setInterval(() => {
+                        clearThresholdInterval();
+                        setPosition(findNextEditablePosition(this.selectionStart));
+                    }, o.thresholdInterval);
+                },
+                { ns: id },
+            );
         },
 
-        destroy: function(){
-            var element = this.element, id = this.id;
+        _showValue: function () {
+            this.elem.value = this._formatValue(this.elem.value);
+        },
 
-            element.off("change", {ns: id});
-            element.off("focus", {ns: id});
-            element.off("click", {ns: id});
-            element.off("keydown", {ns: id});
-            element.off("keyup", {ns: id});
+        _formatValue: function (value) {
+            const formattedValue = this.maskArray.slice();
+            let position = 0;
+
+            for (const char of value) {
+                while (position < this.length) {
+                    if (!this.placeholder.includes(this.mask[position])) {
+                        if (char === this.mask[position]) {
+                            position++;
+                            break;
+                        }
+                        position++;
+                        continue;
+                    }
+
+                    if (this.pattern.test(char)) {
+                        formattedValue[position] =
+                            this.options.onChar === Metro.noop
+                                ? char
+                                : Metro.utils.exec(this.options.onChar, [char], this.elem);
+                        position++;
+                    }
+                    break;
+                }
+            }
+
+            return formattedValue.join("");
+        },
+
+        destroy: function () {
+            const element = this.element;
+            const id = this.id;
+
+            element.off("change", { ns: id });
+            element.off("input", { ns: id });
+            element.off("focus", { ns: id });
+            element.off("click", { ns: id });
+            element.off("keydown", { ns: id });
+            element.off("paste", { ns: id });
+            element.off("keyup", { ns: id });
 
             return element;
-        }
+        },
     });
-}(Metro, m4q));
+})(Metro, Dom);

@@ -44,6 +44,7 @@
 .project
 .settings
 .tmproj
+.vscode
 *.esproj
 *.sublime-project
 *.sublime-workspace
@@ -57,3 +58,10 @@ node_modules
 # others
 #LICENSE
 #LICENSE*
+
+ftpauth.json
+
+.easytest/
+coverage/
+
+*.nupkg

@@ -1,15 +1,17 @@
-/* global Metro, METRO_ANIMATION_DURATION, Cake */
-(function(Metro, $) {
-    'use strict';
-    var Utils = Metro.utils;
-    var PanelDefaultConfig = {
+((Metro, $) => {
+    // biome-ignore lint/suspicious/noRedundantUseStrict: <explanation>
+    "use strict";
+
+    const toggleImage = `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"></path></svg>`;
+
+    let PanelDefaultConfig = {
         panelDeferred: 0,
         id: null,
         titleCaption: "",
         titleIcon: "",
         collapsible: false,
         collapsed: false,
-        collapseDuration: METRO_ANIMATION_DURATION,
+        collapseDuration: 100,
         width: "auto",
         height: "auto",
         draggable: false,
@@ -29,43 +31,41 @@
         onDragStart: Metro.noop,
         onDragStop: Metro.noop,
         onDragMove: Metro.noop,
-        onPanelCreate: Metro.noop
+        onPanelCreate: Metro.noop,
     };
 
-    Metro.panelSetup = function (options) {
+    Metro.panelSetup = (options) => {
         PanelDefaultConfig = $.extend({}, PanelDefaultConfig, options);
     };
 
-    if (typeof window["metroPanelSetup"] !== undefined) {
-        Metro.panelSetup(window["metroPanelSetup"]);
+    if (typeof globalThis.metroPanelSetup !== "undefined") {
+        Metro.panelSetup(globalThis.metroPanelSetup);
     }
 
-    Metro.Component('panel', {
-        init: function( options, elem ) {
+    Metro.Component("panel", {
+        init: function (options, elem) {
             this._super(elem, options, PanelDefaultConfig);
 
             return this;
         },
 
-        _addCustomButtons: function(buttons){
-            var element = this.element, o = this.options;
-            var title = element.closest(".panel").find(".panel-title");
-            var buttonsContainer, customButtons = [];
+        _addCustomButtons: function (buttons) {
+            const that = this;
+            const element = this.element;
+            const o = this.options;
+            const title = element.closest(".panel").find(".panel-title");
+            let buttonsContainer;
+            let customButtons = [];
 
-            if (typeof buttons === "string" && buttons.indexOf("{") > -1) {
-                customButtons = JSON.parse(buttons);
-            } else if (typeof buttons === "string" && Utils.isObject(buttons)) {
-                customButtons = Utils.isObject(buttons);
-            } else if (typeof buttons === "object" && Utils.objectLength(buttons) > 0) {
-                customButtons = buttons;
-            } else {
+            customButtons = Metro.utils.isObject(buttons);
+            if (!customButtons) {
                 console.warn("Unknown format for custom buttons", buttons);
-                return ;
+                return;
             }
 
             if (title.length === 0) {
                 console.warn("No place for custom buttons");
-                return ;
+                return;
             }
 
             buttonsContainer = title.find(".custom-buttons");
@@ -77,70 +77,69 @@
                 buttonsContainer.html("");
             }
 
-            $.each(customButtons, function(){
-                var item = this;
-                var customButton = $("<span>");
+            $.each(customButtons, function () {
+                const btn = $("<span>");
 
-                customButton
-                    .addClass("button btn-custom")
+                btn.addClass("button btn-custom")
                     .addClass(o.clsCustomButton)
-                    .addClass(item.cls)
+                    .addClass(this.cls)
                     .attr("tabindex", -1)
-                    .html(item.html);
+                    .html(this.text || this.html || "");
 
-                if (item.attr && typeof item.attr === 'object') {
-                    $.each(item.attr, function(k, v){
-                        customButton.attr(Cake.dashedName(k), v);
+                that._setAttributes(btn, this.attr);
+
+                if (this.onclick) {
+                    btn.on(Metro.events.click, (e) => {
+                        if (Metro.utils.isRightMouse(e)) return;
+                        Metro.utils.exec(this.onclick, [btn[0], element[0]]);
                     });
                 }
 
-                customButton.data("action", item.onclick);
-
-                buttonsContainer.prepend(customButton);
-            });
-
-            title.on(Metro.events.click, ".btn-custom", function(e){
-                if (Utils.isRightMouse(e)) return;
-                var button = $(this);
-                var action = button.data("action");
-                Utils.exec(action, [button], this);
+                buttonsContainer.prepend(btn);
             });
 
             return this;
         },
 
-        _create: function(){
-            var element = this.element, o = this.options;
-            var panel = $("<div>").addClass("panel").addClass(o.clsPanel);
-            var id = o.id ? o.id : Utils.elementId("panel");
-            var original_classes = element[0].className;
-            var title;
+        _create: function () {
+            const element = this.element;
+            const o = this.options;
+            const panel = $("<div>").addClass("panel").addClass(o.clsPanel);
+            const id = o.id ? o.id : Hooks.useId(this.elem);
+            const original_classes = element[0].className;
+            let title;
 
             panel.attr("id", id).addClass(original_classes);
             panel.insertBefore(element);
             element.appendTo(panel);
 
-            element[0].className = '';
+            element[0].className = "";
             element.addClass("panel-content").addClass(o.clsContent).appendTo(panel);
 
             if (o.titleCaption !== "" || o.titleIcon !== "" || o.collapsible === true) {
                 title = $("<div>").addClass("panel-title").addClass(o.clsTitle);
 
                 if (o.titleCaption !== "") {
-                    $("<span>").addClass("caption").addClass(o.clsTitleCaption).html(o.titleCaption).appendTo(title)
+                    $("<span>").addClass("caption").addClass(o.clsTitleCaption).html(o.titleCaption).appendTo(title);
                 }
 
                 if (o.titleIcon !== "") {
-                    $(o.titleIcon).addClass("icon").addClass(o.clsTitleIcon).appendTo(title)
+                    $(o.titleIcon).addClass("icon").addClass(o.clsTitleIcon).appendTo(title);
                 }
 
                 if (o.collapsible === true) {
-                    var collapseToggle = $("<span>").addClass("dropdown-toggle marker-center active-toggle").addClass(o.clsCollapseToggle).appendTo(title);
+                    const collapseToggle = $("<span>")
+                        .addClass("dropdown-toggle marker-center active-toggle")
+                        .addClass(o.clsCollapseToggle)
+                        .appendTo(title);
+
+                    collapseToggle.append(toggleImage);
+
                     Metro.makePlugin(element, "collapse", {
                         toggleElement: collapseToggle,
                         duration: o.collapseDuration,
                         onCollapse: o.onCollapse,
-                        onExpand: o.onExpand
+                        onExpand: o.onExpand,
                     });
 
                     if (o.collapsed === true) {
@@ -151,12 +150,12 @@
                 title.appendTo(panel);
             }
 
-            if (title && Utils.isValue(o.customButtons)) {
+            if (title && Metro.utils.isValue(o.customButtons)) {
                 this._addCustomButtons(o.customButtons);
             }
 
             if (o.draggable === true) {
-                var dragElement;
+                let dragElement;
 
                 if (title) {
                     dragElement = title.find(".caption, .icon");
@@ -169,61 +168,60 @@
                     dragElement: dragElement,
                     onDragStart: o.onDragStart,
                     onDragStop: o.onDragStop,
-                    onDragMove: o.onDragMove
+                    onDragMove: o.onDragMove,
                 });
             }
 
-            if (o.width !== "auto" && parseInt(o.width) >= 0) {
-                panel.outerWidth(parseInt(o.width));
+            if (o.width !== "auto" && Number.parseInt(o.width) >= 0) {
+                panel.outerWidth(Number.parseInt(o.width));
             }
 
-            if (o.height !== "auto" && parseInt(o.height) >= 0) {
-                panel.outerHeight(parseInt(o.height));
-                element.css({overflow: "auto"});
+            if (o.height !== "auto" && Number.parseInt(o.height) >= 0) {
+                panel.outerHeight(Number.parseInt(o.height));
+                element.css({ overflow: "auto" });
             }
 
             this.panel = panel;
 
             this._fireEvent("panel-create", {
                 element: element,
-                panel: panel
+                panel: panel,
             });
         },
 
-        customButtons: function(buttons){
+        customButtons: function (buttons) {
             return this._addCustomButtons(buttons);
         },
 
-        collapse: function(){
-            var element = this.element;
-            if (Utils.isMetroObject(element, 'collapse') === false) {
-                return ;
+        collapse: function () {
+            const element = this.element;
+            if (Metro.utils.isMetroObject(element, "collapse") === false) {
+                return;
             }
-            Metro.getPlugin(element, 'collapse').collapse();
+            Metro.getPlugin(element, "collapse").collapse();
         },
 
-        open: function(){
+        open: function () {
             this.expand();
         },
 
-        close: function(){
+        close: function () {
             this.collapse();
         },
 
-        expand: function(){
-            var element = this.element;
-            if (Utils.isMetroObject(element, 'collapse') === false) {
-                return ;
+        expand: function () {
+            const element = this.element;
+            if (Metro.utils.isMetroObject(element, "collapse") === false) {
+                return;
             }
-            Metro.getPlugin(element, 'collapse').expand();
+            Metro.getPlugin(element, "collapse").expand();
         },
 
-        /* eslint-disable-next-line */
-        changeAttribute: function(attributeName){
-        },
+        changeAttribute: (attr, val) => {},
 
-        destroy: function(){
-            var element = this.element, o = this.options;
+        destroy: function () {
+            const element = this.element;
+            const o = this.options;
 
             if (o.collapsible === true) {
                 Metro.getPlugin(element, "collapse").destroy();
@@ -234,6 +232,6 @@
             }
 
             return element;
-        }
+        },
     });
-}(Metro, m4q));
+})(Metro, Dom);

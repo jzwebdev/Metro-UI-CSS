@@ -1,11 +1,32 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
+:root {
+    --image-button-font-size: 14px;
+    --image-button-border-radius: 4px;
+    --image-button-background: @light-gray;
+    --image-button-color: var(--default-color);
+    --image-button-icon-background: #929fa6;
+    --image-button-icon-color: #ffffff;
+    --image-button-icon-background-hover: #7da0b3;
+    --image-button-icon-color-hover: #ffffff;
+}
+
+.dark-side {
+    --image-button-background: #4a4a4a;
+    --image-button-color: var(--default-color);
+    --image-button-icon-background: #2e2e2e;
+    --image-button-icon-color: #ffffff;
+    --image-button-icon-background-hover: #373737;
+    --image-button-icon-color-hover: #ffffff;
+}
+
 .image-button {
+    --control-height: var(--control-height-normal);
     display: inline-flex;
     transition: @transition-short;
-    background-color: darken(@light, 5%);
-    color: @dark;
+    background: var(--image-button-background);
+    color: var(--image-button-color);
     cursor: pointer;
     white-space: nowrap;
     vertical-align: middle;
@@ -13,27 +34,33 @@
     border: 1px solid transparent;
     outline: none;
     position: relative;
-    font-size: 14px;
+    font-size: var(--image-button-font-size);
     padding: 0 .5rem 0 0;
     align-items: center;
-    height: 36px;
+    height: var(--control-height);
     font-weight: 400;
+    border-radius: var(--image-button-border-radius);
+    overflow: hidden;
+    gap: 0;
 
     &:hover {
-        background-color: @hoverBackground;
+        .icon {
+            background: var(--image-button-icon-background-hover);
+            color: var(--image-button-icon-color-hover);
+        }
     }
 
-    &:active, &.focus, &:focus {
-        .focus-show(@lightGray);
+    .icon, .caption {
+        transition: @transition-short;
     }
 
     .icon {
-        width: 36px;
-        height: 36px;
-        line-height: 34px;
-        font-size: 1rem;
-        background-color: rgba(red(@grayMouse), green(@grayMouse), blue(@grayMouse), .55);
-        color: @white;
+        width: var(--control-height);
+        height: var(--control-height);
+        line-height: var(--control-height);
+        font-size: inherit;
+        background: var(--image-button-icon-background);
+        color: var(--image-button-icon-color);
         order: 1;
         text-align: center;
     }
@@ -43,7 +70,6 @@
         color: inherit;
         order: 2;
         font-weight: 400;
-        line-height: 1.2;
 
         small {
             display: block;
@@ -71,7 +97,6 @@
     &:active {
         box-shadow: none;
         outline: 0;
-        .focus-show(@gray);
     }
 
     &.disabled, &:disabled {
@@ -81,6 +106,49 @@
     &.outline {
         background: transparent none;
         border-width: 1px;
-        border-color: @borderColor;
+        border-color: var(--border-color);
+    }
+}
+
+each(@accentColors, {
+    @color: "@{value}Color";
+    @dark-color: "@{value}ColorDark";
+    @light-color: "@{value}ColorLight";
+
+    .image-button.@{value} {
+        background: @@light-color!important;
+
+        .icon {
+            background: @@color!important;
+            color: #ffffff!important;
+        }
+        &:hover {
+            .icon {
+                background: @@dark-color!important;
+            }
+        }
+    }
+})
+
+.image-button {
+    &.mini {
+        --control-height: var(--control-height-mini);
+        --image-button-font-size: 10px;
+    }
+    &.small {
+        --control-height: var(--control-height-small);
+        --image-button-font-size: 12px;
+    }
+    &.medium {
+        --control-height: var(--control-height-medium);
+        --image-button-font-size: 14px;
+    }
+    &.large {
+        --control-height: var(--control-height-large);
+        --image-button-font-size: 18px;
+    }
+    &.largest {
+        --control-height: var(--control-height-largest);
+        --image-button-font-size: 24px;
     }
 }

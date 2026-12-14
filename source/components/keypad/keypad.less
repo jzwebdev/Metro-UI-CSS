@@ -1,16 +1,59 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
+:root {
+    --keypad-background: var(--input-background);
+    --keypad-color: var(--input-color);
+    --keypad-border-color: #E8E8E8;
+}
+
+.dark-side {
+    --keypad-background: var(--input-background);
+    --keypad-color: var(--input-color);
+    --keypad-border-color: #4A4D51;
+}
+
 .keypad {
-    background-color: @white;
-    color: @dark;
-    border: 1px solid @inputBorder;
+    background: var(--keypad-background);
+    color: var(--keypad-color);
+    border: 1px solid var(--keypad-border-color);
+    border-radius: var(--input-border-radius);
+    position: relative;
 }
 
 .keypad {
 
     input {
         border: 0;
+    }
+
+    .button-group {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        height: calc(100% - 4px);
+    }
+
+    .button {
+        background-color: transparent;
+        border-color: transparent;
+        color: var(--input-color);
+        height: calc(100% - 0px);
+        aspect-ratio: 1;
+        border: 1px solid var(--input-border-color);
+        font-size: var(--input-font-size);
+        padding: 0;
+        cursor: pointer;
+        z-index: 1;
+
+        &:focus, &:active {
+            box-shadow: none!important;
+        }
     }
 
     .keys {
@@ -25,8 +68,11 @@
         border: none;
         padding: 0;
         user-select: none;
-        transition: @transition-base;
-        z-index: @zindex-dropdown;
+        z-index: @z-index-dropdown;
+        flex-wrap: wrap;
+        justify-content: space-around;
+        align-items: center;
+        box-shadow: 0 1px 3px 0 var(--shadow-color-normal), 0 1px 2px -1px var(--shadow-color-normal);
 
         &::before {
             content: '';
@@ -34,23 +80,45 @@
             background-color: inherit;
             width: 10px;
             height: 10px;
-            border: 1px solid @borderColor;
+            border: 1px solid var(--keypad-border-color);
             z-index: 2;
             left: -5px;
             top: 50%;
-            transform: translateY(-50%);
+            transform: translateY(-50%) rotate(45deg);
             margin-top: -5px;
             border-top-color: transparent;
             border-right-color: transparent;
-            .rotate(45deg);
         }
 
         &.open {
-            display: block;
-            transition: @transition-base;
+            display: flex;
         }
+    }
+    
+    .key {
+        display: block;
+        position: relative;
+        float: left;
+        background-color: inherit;
+        color: inherit;
+        margin: 0;
+        text-align: center;
+        border: 1px solid var(--keypad-border-color);
+        font-size: 1rem;
+        cursor: pointer;
+        transition: @transition-short;
+        flex-shrink: 0;
 
-        &.right { //Default
+        &:hover {
+            .focus-show(@light-gray);
+            transform: scale(1.1);
+            z-index: 2;
+        }
+    }
+    
+    .keys {
+        
+        &.right {
             left: 100%;
             transform: translateY(-50%);
             top: 50%;
@@ -66,8 +134,7 @@
             &::before {
                 top: 0;
                 left: 50%;
-                transform: translateX(-50%);
-                .rotate(135deg);
+                transform: translateX(-50%) rotate(135deg);
             }
         }
 
@@ -80,8 +147,7 @@
             &::before {
                 top: 100%;
                 left: 50%;
-                transform: translateX(-50%);
-                .rotate(-45deg);
+                transform: translateX(-50%) rotate(-45deg);
             }
         }
 
@@ -153,28 +219,12 @@
             }
         }
     }
-    .key {
-        display: block;
-        position: relative;
-        float: left;
-        background-color: inherit;
-        color: inherit;
-        margin: 0;
-        text-align: center;
-        border: 1px solid @borderColor;
-        font-size: 1rem;
-        cursor: pointer;
-        transition: @transition-base;
 
-        &:hover {
-            transition: @transition-base;
-            .focus-show(@lightGray);
-            transform: scale(1.2);
-            z-index: 2;
-        }
+    &.pill-input {
+        --input-border-radius: calc(var(--input-height) * 0.44);
 
-        &.service-key {
-            background-color: @light;
+        .button {
+            border-radius: 50%;
         }
     }
 }

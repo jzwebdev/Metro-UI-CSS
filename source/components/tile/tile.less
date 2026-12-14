@@ -1,17 +1,49 @@
 @import (once) "../../include/vars";
 @import (once) "../../include/mixins";
 
+// Tiles
+@tileApp: 44px 44px;
+@tileSmall: 70px 70px;
+@tileMedium: 150px 150px;
+@tileWide: 310px 150px;
+@tileLarge: 310px 310px;
+@tileMargin: 5px;
+@tileCellSize: extract(@tileMedium, 1);
+@tileOutlineColor:  rgba(red(@dark), green(@dark), blue(@dark), .1);
+@tileTransformPerspective: 500px;
+@tileTransformRotate: 0.138372rad;
+@tileSize: extract(@tileMedium, 1);
+
+:root {
+    --tile-background: #ededed;
+    --tile-color: #191919;
+    --tile-border-color: var(--border-color);
+    --tile-border-radius: 6px;
+    --tile-badge-background: rgba(red(@dark), green(@dark), blue(@dark), .1);
+    --tile-badge-color: #191919;
+    --tile-grid-gap: 10px;
+}
+
+.dark-side {
+    --tile-background: #26282e;
+    --tile-color: #ffffff;
+    --tile-border-color: var(--border-color);
+    --tile-badge-background: rgba(red(@dark), green(@dark), blue(@dark), .1);
+    --tile-badge-color: #ffffff;
+}
+
 .tile-small,
 .tile-medium,
 .tile-wide,
 .tile-large,
 .tile-app {
     display: block;
-    background-color: @cyan;
-    color: @white;
+    background: var(--tile-background);
+    color: var(--tile-color);
     width: extract(@tileMedium, 1);
     height: extract(@tileMedium, 2);
-    box-shadow: inset 0 0 1px #FFFFCC;
+    box-shadow: inset 0 0 1px var(--tile-border-color);
+    border-radius: var(--tile-border-radius);
     cursor: pointer;
     position: relative;
     overflow: hidden;
@@ -95,7 +127,7 @@
     }
 
     &:hover {
-        outline: @tileOutlineColor solid 4px;
+        //outline: @tileOutlineColor solid 4px;
     }
 }
 
@@ -139,12 +171,12 @@
 
         &.tile-wide {
             .perspective(@tileTransformPerspective)!important;
-            .rotateY(@tileTransformRotate / 2)!important;
+            .rotateY((@tileTransformRotate / 2))!important;
         }
 
         &.tile-large {
             .perspective(@tileTransformPerspective)!important;
-            .rotateY(@tileTransformRotate / 3)!important;
+            .rotateY((@tileTransformRotate / 3))!important;
         }
     }
 
@@ -160,12 +192,12 @@
 
         &.tile-wide {
             .perspective(@tileTransformPerspective)!important;
-            .rotateY(-@tileTransformRotate / 2)!important;
+            .rotateY((-@tileTransformRotate / 2))!important;
         }
 
         &.tile-large {
             .perspective(@tileTransformPerspective)!important;
-            .rotateY(-@tileTransformRotate / 3)!important;
+            .rotateY((-@tileTransformRotate / 3))!important;
         }
     }
 
@@ -181,12 +213,12 @@
 
         &.tile-wide {
             .perspective(@tileTransformPerspective)!important;
-            .rotateX(@tileTransformRotate / 2)!important;
+            .rotateX((@tileTransformRotate / 2))!important;
         }
 
         &.tile-large {
             .perspective(@tileTransformPerspective)!important;
-            .rotateX(@tileTransformRotate / 3)!important;
+            .rotateX((@tileTransformRotate / 3))!important;
         }
     }
 
@@ -202,12 +234,12 @@
 
         &.tile-wide {
             .perspective(@tileTransformPerspective)!important;
-            .rotateX(-@tileTransformRotate / 2)!important;
+            .rotateX((-@tileTransformRotate / 2))!important;
         }
 
         &.tile-large {
             .perspective(@tileTransformPerspective)!important;
-            .rotateX(-@tileTransformRotate / 3)!important;
+            .rotateX((-@tileTransformRotate / 3))!important;
         }
     }
 }
@@ -218,7 +250,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, 70px);
     grid-template-rows: repeat(auto-fit, 70px);
-    grid-gap: 10px;
+    grid-gap: var(--tile-grid-gap);
 
     .tile-small {
         grid-column: span 1;
@@ -293,7 +325,7 @@
 
         .create-tiles-grid-size(@i; @k + 1);
     }
-    .create-tiles-grid-size(10);
+    .create-tiles-grid-size(12);
 }
 
 .tiles-grid {
@@ -458,16 +490,3 @@
     }
 }
 
-
-// IE 10, 11
-@media screen and (-ms-high-contrast: active), screen and (-ms-high-contrast: none) {
-    .tiles-grid {
-        display: block;
-        .clear();
-
-        [class*=tile-] {
-            margin: 5px;
-            float: left;
-        }
-    }
-}
